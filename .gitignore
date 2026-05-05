@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+best_subscription_cost_model.joblib
+*.zip
+*.ipynb
+*.ipynb_checkpoints/
+.env
+.vercel/
