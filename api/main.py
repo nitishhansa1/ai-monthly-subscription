@@ -16,15 +16,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Load the model
-MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "best_subscription_cost_model.joblib")
+# Model configuration
+MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)))
+MODEL_FILENAME = "best_subscription_cost_model.joblib"
+MODEL_PATH = os.path.join(MODEL_DIR, MODEL_FILENAME)
+MODEL_URL = os.environ.get("MODEL_URL", None)
 
-# Try loading the model on startup, but handle it gracefully if it's too large/missing for a quick run
+# Try loading the model on startup
 model = None
+
 @app.on_event("startup")
 def load_model():
     global model
     try:
+        # If MODEL_URL is set (e.g., on Render), download the model first
+        if MODEL_URL and not os.path.exists(MODEL_PATH):
+            print(f"Downloading model from {MODEL_URL}...")
+            import urllib.request
+            os.makedirs(MODEL_DIR, exist_ok=True)
+            urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+            print("Model downloaded successfully.")
+
         print(f"Loading model from {MODEL_PATH}...")
         model = joblib.load(MODEL_PATH)
         print("Model loaded successfully.")
